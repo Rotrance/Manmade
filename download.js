@@ -34,7 +34,8 @@ const ARQUIVOS_MOBILE = [
 
 // Detecta se veio pelo botão mobile (download.html?p=mobile)
 const params    = new URLSearchParams(location.search);
-const isMobile  = params.get("p") === "mobile";
+// Aceita ?p=mobile e ?plataforma=mobile (o botão da index usa o segundo).
+const isMobile  = params.get("p") === "mobile" || params.get("plataforma") === "mobile";
 
 const content = document.getElementById("conteudo");
 let shown = false;
@@ -104,8 +105,10 @@ function render(user) {
 
     const lista = isMobile ? ARQUIVOS_MOBILE : ARQUIVOS_PC;
 
-    // 1º: link do Firestore; 2º: arquivo hospedado no próprio site
-    const url = (await getDownloadUrl()) || (await acharArquivo(lista));
+    // 1º: link do Firestore (config/download ou config/download_mobile);
+    // 2º: arquivo hospedado no próprio site
+    const url = (await getDownloadUrl(isMobile ? "download_mobile" : "download"))
+             || (await acharArquivo(lista));
 
     if (!url) {
       info.textContent = isMobile

@@ -134,14 +134,14 @@ export function initials(nome) {
 /* ---------- link do instalador (só para logados) ---------- */
 
 // Lê config/download no Firestore. As regras só deixam usuários logados lerem.
-export async function getDownloadUrl() {
+export async function getDownloadUrl(docId = "download") {
   if (!auth || !db) return null;
   try {
-    const snap = await fb.getDoc(fb.doc(db, "config", "download"));
+    const snap = await fb.getDoc(fb.doc(db, "config", docId));
     const url = snap.exists() ? snap.data().url : null;
     return typeof url === "string" && url.startsWith("https://") ? url : null;
   } catch (err) {
-    console.warn("Não foi possível ler config/download no Firestore.", err);
+    console.warn(`Não foi possível ler config/${docId} no Firestore.`, err);
     return null;
   }
 }
