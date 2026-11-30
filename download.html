@@ -22,8 +22,7 @@
     <div class="auth__background" aria-hidden="true"></div>
     <div class="auth__overlay" aria-hidden="true"></div>
 
-    <!-- Começa só com "verificando". O conteúdo real (template abaixo) só é
-         inserido por download.js depois que o login for confirmado. -->
+    <!-- Estado inicial: verificando acesso -->
     <section class="auth__content" id="conteudo">
       <div class="auth__card">
         <div class="auth__header">
@@ -35,7 +34,8 @@
     </section>
   </main>
 
-  <template id="tpl-download">
+  <!-- ─── Template: Download para PC (Windows) ─────────────────────────── -->
+  <template id="tpl-download-pc">
     <div class="auth__card">
       <div class="auth__header">
         <span class="auth__kicker">ACESSO LIBERADO</span>
@@ -50,11 +50,51 @@
           <span class="icon" aria-hidden="true">
             <img src="download.png" alt="" />
           </span>
-          Baixar jogo
+          Baixar para PC
         </a>
+
+        <p class="auth__platform-note">Windows · arquivo .rar / .zip</p>
       </div>
 
       <div class="auth__footer">
+        <a href="index.html#download">← Voltar à página inicial</a>
+        &nbsp;·&nbsp;
+        <a href="#" data-sair>Sair da conta</a>
+      </div>
+    </div>
+  </template>
+
+  <!-- ─── Template: Download para Android (Mobile) ──────────────────────── -->
+  <template id="tpl-download-mobile">
+    <div class="auth__card">
+      <div class="auth__header">
+        <span class="auth__kicker">ACESSO LIBERADO</span>
+        <h1>Download</h1>
+        <p>Olá, <strong data-nome></strong>! Baixe o ManMade para o seu celular.</p>
+      </div>
+
+      <div class="auth__form">
+        <p data-mensagem class="auth__message auth__message--info" role="status" hidden></p>
+
+        <a data-baixar class="auth__button btn btn--filled" href="#">
+          <span class="icon" aria-hidden="true">
+            <img src="download.png" alt="" />
+          </span>
+          Baixar para Android
+        </a>
+
+        <p class="auth__platform-note">Android · arquivo .apk</p>
+
+        <p class="auth__apk-warning">
+          ⚠️ Para instalar um .apk, você precisará permitir
+          <strong>instalação de fontes desconhecidas</strong>
+          nas configurações do seu Android.
+        </p>
+      </div>
+
+      <div class="auth__footer">
+        <a href="index.html#download">← Voltar à página inicial</a>
+        &nbsp;·&nbsp;
         <a href="#" data-sair>Sair da conta</a>
       </div>
     </div>

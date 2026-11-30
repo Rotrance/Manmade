@@ -112,14 +112,42 @@
   line-height: 1.6;
 }
 
+/* ───────────────────────────────────────────
+   GRUPO DE DOWNLOADS (PC + MOBILE lado a lado)
+─────────────────────────────────────────── */
+
+.hero__download-group {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 40px;
+  flex-wrap: wrap;          /* quebra linha em telas muito pequenas */
+}
+
+.hero__download-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Rótulo de plataforma abaixo do botão */
+.hero__platform-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(245, 240, 223, 0.50);
+}
+
 /* BOTÃO DOWNLOAD */
 
 .btn--download {
-  min-width: 284px;
+  min-width: 200px;
   min-height: 60px;
-  margin-top: 40px;
-  padding: 0 28px;
-  font-size: 14px;
+  padding: 0 24px;
+  font-size: 13px;
   letter-spacing: 1px;
 }
 
@@ -134,6 +162,25 @@
   width: 19px;
   height: 19px;
   object-fit: contain;
+}
+
+/* ───────────────────────────────────────────
+   LEGENDA COM FUNDO (melhor leitura)
+─────────────────────────────────────────── */
+
+.hero__caption {
+  margin-top: 20px;
+  padding: 7px 18px;
+  border-radius: 4px;
+  background-color: rgba(10, 16, 11, 0.60);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(210, 174, 71, 0.15);
+  color: rgba(245, 240, 223, 0.72);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  line-height: 1.5;
 }
 
 /* SEÇÃO DO FORMULÁRIO */
@@ -193,7 +240,9 @@
   letter-spacing: 1px;
 }
 
-/* CELULAR */
+/* ───────────────────────────────────────────
+   CELULAR (≤ 600 px)
+─────────────────────────────────────────── */
 
 @media (max-width: 600px) {
   .site-nav {
@@ -204,6 +253,7 @@
 
   .hero__content {
     padding-top: 30px;
+    padding-bottom: 32px;
   }
 
   .hero__brandline {
@@ -222,10 +272,29 @@
     font-size: 14px;
   }
 
-  .btn--download {
-    min-width: 245px;
-    min-height: 55px;
+  /* Botões empilhados verticalmente no celular */
+  .hero__download-group {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
     margin-top: 32px;
+  }
+
+  .btn--download {
+    min-width: 240px;
+    min-height: 54px;
+    font-size: 12px;
+  }
+
+  .hero__platform-label {
+    font-size: 10px;
+  }
+
+  .hero__caption {
+    margin-top: 18px;
+    font-size: 11px;
+    padding: 6px 14px;
+    text-align: center;
   }
 
   .survey {

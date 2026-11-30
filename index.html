@@ -36,12 +36,33 @@
           diferentes épocas.
         </p>
 
-        <a id="btn-download" class="btn btn--filled btn--download" href="download.html">
-          <span class="icon" aria-hidden="true">
-            <img src="download.png" alt="" />
-          </span>
-          DOWNLOAD GRÁTIS
-        </a>
+        <!-- Dois botões lado a lado: PC e Mobile -->
+        <div class="hero__download-group">
+          <div class="hero__download-option">
+            <a id="btn-download-pc" class="btn btn--filled btn--download" href="download.html">
+              <span class="icon" aria-hidden="true">
+                <img src="download.png" alt="" />
+              </span>
+              DOWNLOAD PC
+            </a>
+            <span class="hero__platform-label">Windows</span>
+          </div>
+
+          <div class="hero__download-option">
+            <a id="btn-download-mobile" class="btn btn--outline btn--download" href="download.html?plataforma=mobile">
+              <span class="icon" aria-hidden="true">
+                <img src="download.png" alt="" />
+              </span>
+              DOWNLOAD MOBILE
+            </a>
+            <span class="hero__platform-label">Android · iOS</span>
+          </div>
+        </div>
+
+        <!-- Legenda com fundo para melhor leitura -->
+        <p class="hero__caption">
+          Gratuito · Sem necessidade de cadastro para jogar
+        </p>
       </div>
     </section>
 

@@ -3,25 +3,48 @@
  * - Sem login (ou sem Firebase funcionando): vai para o login.
  * - Se a pessoa sair da conta (inclusive em outra aba): é expulsa da página.
  * - O link do instalador vem do Firestore (config/download), que só quem
- *   está logado consegue ler. DOWNLOAD_URL abaixo é só um plano B.
+ *   está logado consegue ler.
+ *
+ * Suporta dois modos via query string:
+ *   download.html            → botão de PC (Windows)
+ *   download.html?p=mobile   → botão de Android (.apk)
  */
 import { onUser, logout, userName, getDownloadUrl } from "./auth.js";
 
-const HOME = "index.html";
+const HOME  = "index.html";
 const LOGIN = "login.html?next=download";
-// Nomes aceitos para o arquivo do jogo, na pasta do site. O primeiro que existir é usado.
 const PREFIX = "";
-const ARQUIVOS = ["Manmade.rar", "ManMade-v1.0.zip.rar", "ManMade-v1.0.rar", "ManMade-v1.0.zip", "ManMade.rar", "ManMade.zip"];
+
+// Arquivos aceitos para PC. O primeiro que existir no servidor é usado.
+const ARQUIVOS_PC = [
+  "Manmade.rar",
+  "ManMade-v1.0.zip.rar",
+  "ManMade-v1.0.rar",
+  "ManMade-v1.0.zip",
+  "ManMade.zip",
+];
+
+// Arquivos aceitos para Android. O primeiro que existir no servidor é usado.
+const ARQUIVOS_MOBILE = [
+  "Manmade-Android.apk",
+  "ManMade-Android.apk",
+  "ManMade-mobile.apk",
+  "Manmade.apk",
+];
+
+// Detecta se veio pelo botão mobile (download.html?p=mobile)
+const params    = new URLSearchParams(location.search);
+const isMobile  = params.get("p") === "mobile";
 
 const content = document.getElementById("conteudo");
 let shown = false;
 
-// Voltar/avançar do navegador pode mostrar uma cópia antiga da página: recarrega.
+// Voltar/avançar do navegador pode mostrar cópia antiga: recarrega.
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
 
-// Se a verificação não responder, não deixa a pessoa travada.
+// Timeout de segurança: não deixa a pessoa travada.
 setTimeout(() => {
   if (shown) return;
   const status = document.getElementById("status");
@@ -34,8 +57,7 @@ setTimeout(() => {
   }
 }, 10000);
 
-// Confere se a URL é mesmo um arquivo (e não a página 404/HTML do site).
-// Tenta HEAD e, se o servidor não responder bem, um GET de 1 byte (Range).
+// Confere se a URL é mesmo um arquivo (não a página 404 do site).
 async function existe(url) {
   const tentativas = [
     { method: "HEAD" },
@@ -48,48 +70,63 @@ async function existe(url) {
       if (res.body) res.body.cancel().catch(() => {});
       if (res.ok && !tipo.includes("text/html")) return true;
       if (res.status === 404) return false;
-    } catch (err) {
+    } catch {
       /* tenta o próximo método */
     }
   }
   return false;
 }
 
-// Procura qual dos nomes existe na pasta do site. O primeiro que existir é usado.
-async function acharArquivo() {
-  for (const nome of ARQUIVOS) {
+// Procura qual dos nomes existe. O primeiro encontrado é usado.
+async function acharArquivo(lista) {
+  for (const nome of lista) {
     const url = PREFIX + nome;
     if (await existe(url)) return url;
   }
-  console.warn("Arquivo do jogo não encontrado. Nomes procurados:", ARQUIVOS.map((n) => PREFIX + n));
+  console.warn("Arquivo não encontrado. Nomes procurados:", lista.map((n) => PREFIX + n));
   return null;
 }
 
 function render(user) {
-  const node = document.getElementById("tpl-download").content.cloneNode(true);
+  const tplId = isMobile ? "tpl-download-mobile" : "tpl-download-pc";
+  const node  = document.getElementById(tplId).content.cloneNode(true);
+
   node.querySelector("[data-nome]").textContent = userName(user).split(" ")[0];
 
-  const info = node.querySelector("[data-mensagem]");
+  const info  = node.querySelector("[data-mensagem]");
+  const btn   = node.querySelector("[data-baixar]");
 
-  node.querySelector("[data-baixar]").addEventListener("click", async (e) => {
+  btn.addEventListener("click", async (e) => {
     e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = "Preparando download…";
     info.hidden = true;
 
-    // 1º link do Firestore (config/download); 2º arquivo hospedado no próprio site
-    const url = (await getDownloadUrl()) || (await acharArquivo());
+    const lista = isMobile ? ARQUIVOS_MOBILE : ARQUIVOS_PC;
+
+    // 1º: link do Firestore; 2º: arquivo hospedado no próprio site
+    const url = (await getDownloadUrl()) || (await acharArquivo(lista));
+
     if (!url) {
-      info.textContent = "O arquivo do jogo não foi encontrado no site. Volte em breve!";
+      info.textContent = isMobile
+        ? "O arquivo Android não foi encontrado ainda. Volte em breve!"
+        : "O arquivo do jogo não foi encontrado no site. Volte em breve!";
       info.hidden = false;
+      btn.disabled = false;
+      btn.textContent = isMobile ? "Baixar para Android" : "Baixar para PC";
       return;
     }
 
     const a = document.createElement("a");
-    a.href = url;
+    a.href     = url;
     a.download = "";
-    a.rel = "noopener";
+    a.rel      = "noopener";
     document.body.appendChild(a);
     a.click();
     a.remove();
+
+    btn.disabled = false;
+    btn.textContent = isMobile ? "Baixar para Android" : "Baixar para PC";
   });
 
   node.querySelector("[data-sair]").addEventListener("click", async (e) => {
